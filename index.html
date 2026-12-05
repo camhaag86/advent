@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09241b">
+  <title>Dennie’s Xmas calendar</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --forest: #09241b;
+      --cream: #fff3d8;
+      --ink: #321f1d;
+      --wine: #6a293c;
+      --gold: #f5d894;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--forest); }
+    body {
+      margin: 0; min-height: 100vh; overflow-x: hidden; color: var(--cream);
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      background: radial-gradient(ellipse at 50% 12%, #19422e 0, #0d3023 38%, var(--forest) 78%);
+    }
+    .scene { position: relative; min-height: 100vh; padding: 18px 18px 64px; isolation: isolate; }
+    #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    .lights { position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: 128px; overflow: hidden; pointer-events: none; }
+    .lights svg { width: 100%; height: 100%; overflow: visible; }
+    .wire { fill: none; stroke: #b6a879; stroke-width: 2; opacity: .7; }
+    .bulb { transform-box: fill-box; transform-origin: center top; animation: sway 3.2s ease-in-out infinite alternate; }
+    .bulb:nth-of-type(3n) { animation-delay: -.8s; }
+    .bulb:nth-of-type(3n + 1) { animation-delay: -1.7s; }
+    .glow { animation: glow 1.8s ease-in-out infinite alternate; }
+    .glow:nth-child(even) { animation-delay: -.9s; }
+    @keyframes glow { from { opacity: .52; filter: drop-shadow(0 0 3px currentColor); } to { opacity: 1; filter: drop-shadow(0 0 12px currentColor); } }
+    @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+    .page { width: min(100%, 790px); margin: 36px auto 0; position: relative; z-index: 1; }
+    h1 { margin: 0 0 34px; text-align: center; color: #ffe3a2; font-size: clamp(2.2rem, 7vw, 3.25rem); font-style: italic; line-height: 1; font-weight: 700; text-shadow: 0 2px 3px #241c10, 0 0 18px #f4d18b88; }
+    .frame { padding: 11px; border: 1px solid #c9b77d88; border-radius: 58px; box-shadow: 0 0 0 5px #12281f88, 0 0 0 6px #bbaa7188; }
+    .card { position: relative; min-height: 0; overflow: hidden; padding: 35px clamp(22px, 6vw, 56px) 42px; border: 2px solid #e8d8ae; border-radius: 47px; background: var(--cream); color: var(--ink); text-align: center; box-shadow: inset 0 0 0 5px #fffae8, inset 0 0 0 7px #eddbb7; }
+    .holly { display: block; width: 150px; height: 92px; margin: 0 auto 10px; }
+    .date { margin: 0 0 34px; color: #775538; font: 700 1.12rem/1.2 system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+    .prize-title { max-width: 620px; margin: 0 auto 28px; color: var(--wine); font-size: clamp(2.6rem, 8.8vw, 4.65rem); line-height: .98; font-weight: 700; }
+    .description { max-width: 660px; min-height: 4.8em; margin: 0 auto 40px; font: 400 clamp(1.25rem, 4vw, 1.78rem)/1.55 system-ui, sans-serif; }
+    .prompt { margin: 0 auto 23px; max-width: 530px; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.08; }
+    .scratch-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: min(100%, 590px); margin: 0 auto 27px; }
+    .scratch-wrap { position: relative; height: 126px; border: 1px solid #bca87c; border-radius: 23px; overflow: hidden; background: #f8dfaa; box-shadow: 0 2px 3px #6c473122, inset 0 0 0 5px #fff3d8; }
+    .answer { position: absolute; inset: 0; display: grid; place-items: center; color: var(--wine); font-size: clamp(2.3rem, 8vw, 3rem); font-weight: 700; }
+    .scratch-cover { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .scratch-cover:active { cursor: grabbing; }
+    .scratch-cover.disabled { pointer-events: none; }
+    .scratch-wrap.done { animation: reveal .6s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes reveal { 0% { transform: scale(1); } 45% { transform: scale(1.045) rotate(-1deg); } 100% { transform: scale(1); } }
+    .scratch-caption { margin: -12px 0 28px; color: #735644; font: 600 .95rem system-ui, sans-serif; }
+    .screenshot { margin: 0 0 28px; color: var(--wine); font: 700 1.35rem system-ui, sans-serif; }
+    .expiry { max-width: 500px; margin: 0 auto; color: #775538; font: 400 clamp(1.1rem, 3.8vw, 1.5rem)/1.35 system-ui, sans-serif; }
+    .status { padding: 14px 8px; color: #f7e8c7; text-align: center; font: 500 1.1rem/1.5 system-ui, sans-serif; }
+    .status strong { display: block; margin-bottom: 5px; color: #ffe1a0; font: italic 2rem Georgia, serif; }
+    .hidden { display: none !important; }
+    @media (max-width: 520px) {
+      .scene { padding: 8px 13px 38px; }
+      .page { margin-top: 40px; }
+      h1 { margin-bottom: 31px; }
+      .frame { padding: 8px; border-radius: 43px; }
+      .card { padding: 30px 19px 36px; border-radius: 36px; }
+      .holly { width: 125px; height: 76px; }
+      .date { margin-bottom: 27px; font-size: .96rem; }
+      .description { min-height: 0; margin-bottom: 31px; }
+      .prompt { margin-bottom: 21px; }
+      .scratch-choices { gap: 10px; }
+      .scratch-wrap { height: 108px; border-radius: 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <div class="lights" aria-hidden="true">
+      <svg viewBox="0 0 1000 135" preserveAspectRatio="none">
+        <path class="wire" d="M-10 5 Q250 58 500 13 T1010 8" />
+        <g class="bulb" style="color:#ffd86a"><ellipse class="glow" cx="50" cy="42" rx="13" ry="19" fill="#ffd86a"/><rect x="44" y="18" width="12" height="9" rx="2" fill="#54704a" transform="rotate(-10 50 22)"/></g>
+        <g class="bulb" style="color:#f65f72"><ellipse class="glow" cx="145" cy="62" rx="12" ry="18" fill="#f65f72"/><rect x="140" y="40" width="10" height="8" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#ffe7aa"><ellipse class="glow" cx="245" cy="75" rx="13" ry="19" fill="#ffe7aa"/><rect x="240" y="51" width="10" height="9" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#ffd86a"><ellipse class="glow" cx="350" cy="76" rx="12" ry="18" fill="#ffd86a"/><rect x="345" y="53" width="10" height="8" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#f65f72"><ellipse class="glow" cx="460" cy="69" rx="13" ry="20" fill="#f65f72"/><rect x="454" y="44" width="11" height="9" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#ffe7aa"><ellipse class="glow" cx="570" cy="55" rx="12" ry="18" fill="#ffe7aa"/><rect x="565" y="32" width="10" height="8" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#ffd86a"><ellipse class="glow" cx="680" cy="39" rx="13" ry="19" fill="#ffd86a"/><rect x="674" y="15" width="11" height="9" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#f65f72"><ellipse class="glow" cx="785" cy="25" rx="12" ry="18" fill="#f65f72"/><rect x="780" y="3" width="10" height="8" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#ffe7aa"><ellipse class="glow" cx="900" cy="14" rx="13" ry="19" fill="#ffe7aa"/><rect x="894" y="-9" width="11" height="9" rx="2" fill="#54704a"/></g>
+        <g class="bulb" style="color:#ffd86a"><ellipse class="glow" cx="985" cy="8" rx="12" ry="18" fill="#ffd86a"/><rect x="980" y="-14" width="10" height="8" rx="2" fill="#54704a"/></g>
+      </svg>
+    </div>
+    <main class="page">
+      <div id="calendar" class="frame hidden">
+        <article class="card">
+          <svg class="holly" viewBox="0 0 160 100" aria-hidden="true">
+            <path d="M78 59C31 42 25 18 28 12c21 1 43 14 56 39C57 28 56 8 62 4c18 9 28 26 26 49 15-26 35-33 53-32-3 19-16 35-44 42 24-3 41 4 52 19-18 10-40 7-64-10 13 19 13 33 4 42-19-9-28-25-27-48-8 22-24 32-44 32-1-18 10-33 32-45-21 7-37 3-49-9 12-15 32-19 57-10z" fill="#145c43"/>
+            <path d="M45 25l42 35M101 26L84 59M120 59L86 62M56 77l29-15" stroke="#32805d" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="77" cy="70" r="11" fill="#ae3045"/><circle cx="97" cy="70" r="11" fill="#c53e4e"/><circle cx="88" cy="84" r="10" fill="#96283d"/>
+          </svg>
+          <p id="date" class="date"></p>
+          <h2 id="prizeTitle" class="prize-title"></h2>
+          <p id="description" class="description"></p>
+          <p class="prompt">Who’s the lucky one, then?</p>
+          <div id="choices" class="scratch-choices" aria-label="Choose one scratch card">
+            <div class="scratch-wrap" data-index="0">
+              <div class="answer" aria-live="polite"></div>
+              <canvas class="scratch-cover" aria-label="Scratch this card to reveal a name"></canvas>
+            </div>
+            <div class="scratch-wrap" data-index="1">
+              <div class="answer" aria-live="polite"></div>
+              <canvas class="scratch-cover" aria-label="Scratch this card to reveal a name"></canvas>
+            </div>
+          </div>
+          <p class="screenshot hidden">Take a screenshot!</p>
+          <p class="expiry">Redeem each prize once, no later than 31 January 2027.</p>
+        </article>
+      </div>
+      <div id="status" class="status hidden" aria-live="polite"></div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const FIRST_DAY = 5;
+      const LAST_DAY = 24;
+      const YEAR = 2026;
+      const KEY = 'dennies-xmas-calendar-v1';
+      const prizes = {
+        5: {
+          title: 'Get Out of Jail Free',
+          description: 'When the other person “plays a prize” against you, use this once to cancel it or turn it back on them. Can be used 1 time so use it wisely'
+        },
+        // Fill in each day's title and description before its date.
+        6: { title: '', description: '' }, 7: { title: '', description: '' },
+        8: { title: '', description: '' }, 9: { title: '', description: '' },
+        10: { title: '', description: '' }, 11: { title: '', description: '' },
+        12: { title: '', description: '' }, 13: { title: '', description: '' },
+        14: { title: '', description: '' }, 15: { title: '', description: '' },
+        16: { title: '', description: '' }, 17: { title: '', description: '' },
+        18: { title: '', description: '' }, 19: { title: '', description: '' },
+        20: { title: '', description: '' }, 21: { title: '', description: '' },
+        22: { title: '', description: '' }, 23: { title: '', description: '' },
+        24: { title: '', description: '' }
+      };
+      const $ = (id) => document.getElementById(id);
+      const localDate = () => {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Copenhagen', year: 'numeric', month: 'numeric', day: 'numeric'
+        }).formatToParts(new Date());
+        const value = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        return { year: Number(value.year), month: Number(value.month), day: Number(value.day) };
+      };
+      const now = localDate();
+      const state = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
+      const isCalendarDay = now.year === YEAR && now.month === 12 && now.day >= FIRST_DAY && now.day <= LAST_DAY;
+      const hasEnded = now.year > YEAR || (now.year === YEAR && now.month > 12) || (now.year === YEAR && now.month === 12 && now.day > LAST_DAY);
+      const hasNotStarted = now.year < YEAR || (now.year === YEAR && now.month < 12) || (now.year === YEAR && now.month === 12 && now.day < FIRST_DAY);
+
+      if (!isCalendarDay) {
+        const status = $('status');
+        status.classList.remove('hidden');
+        if (hasEnded) status.innerHTML = '<strong>The calendar has closed</strong>The Christmas calendar ran from 5 to 24 December 2026.';
+        else if (hasNotStarted) status.innerHTML = '<strong>Coming 5 December</strong>Your Christmas calendar will open at midnight Copenhagen time.';
+        else status.innerHTML = '<strong>See you next Christmas</strong>';
+      } else {
+        const day = now.day;
+        const prize = prizes[day] || { title: '', description: '' };
+        $('calendar').classList.remove('hidden');
+        $('date').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(YEAR, 11, day, 12)));
+        $('prizeTitle').textContent = prize.title;
+        $('description').textContent = prize.description;
+
+        const cards = [...document.querySelectorAll('.scratch-wrap')];
+        const saved = state[day];
+        const setChosen = (index, name) => {
+          document.querySelector('.screenshot').classList.remove('hidden');
+          cards.forEach((card, i) => {
+            const cover = card.querySelector('.scratch-cover');
+            if (i === index) {
+              card.querySelector('.answer').textContent = name;
+              cover.classList.add('hidden');
+              card.classList.add('done');
+            } else {
+              cover.classList.add('hidden');
+              card.querySelector('.answer').textContent = 'Not chosen';
+              card.style.opacity = '.62';
+            }
+          });
+        };
+        if (saved && (saved.name === 'Dennie' || saved.name === 'Camilla') && (saved.index === 0 || saved.index === 1)) setChosen(saved.index, saved.name);
+        else {
+          // Randomize which person is under each card once per day; persist the order
+          // before scratching, then persist the chosen card and revealed name.
+          if (!saved || !Array.isArray(saved.order) || saved.order.length !== 2) {
+            const order = crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? ['Camilla', 'Dennie'] : ['Dennie', 'Camilla'];
+            state[day] = { order };
+            try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+          }
+          const order = state[day].order;
+          let chosen = false;
+          const sizeAll = () => cards.forEach((card) => {
+            const cover = card.querySelector('.scratch-cover');
+            const ctx = cover.getContext('2d', { willReadFrequently: true });
+            const rect = cover.getBoundingClientRect();
+            const scale = Math.min(window.devicePixelRatio || 1, 2);
+            cover.width = Math.round(rect.width * scale);
+            cover.height = Math.round(rect.height * scale);
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+            const gradient = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+            gradient.addColorStop(0, '#e1d3b1'); gradient.addColorStop(.5, '#cab991'); gradient.addColorStop(1, '#e9dbba');
+            ctx.fillStyle = gradient; ctx.fillRect(0, 0, rect.width, rect.height);
+            for (let i = 0; i < 110; i++) {
+              ctx.fillStyle = `rgba(255,255,255,${Math.random() * .14})`;
+              ctx.beginPath(); ctx.arc(Math.random() * rect.width, Math.random() * rect.height, Math.random() * 1.4, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = '#78674e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = `700 ${Math.min(24, rect.width * .12)}px Georgia, serif`;
+            ctx.fillText('Scratch', rect.width / 2, rect.height / 2);
+          });
+          sizeAll();
+          window.addEventListener('resize', sizeAll);
+          cards.forEach((card, index) => {
+            const cover = card.querySelector('.scratch-cover');
+            const ctx = cover.getContext('2d', { willReadFrequently: true });
+            let drawing = false;
+            const point = (event) => { const rect = cover.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; };
+            const scratch = (event) => {
+              if (!drawing || chosen) return;
+              const p = point(event);
+              ctx.globalCompositeOperation = 'destination-out';
+              ctx.lineWidth = 31; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.beginPath(); ctx.arc(p.x, p.y, 15.5, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x, p.y);
+            };
+            const check = () => {
+              const data = ctx.getImageData(0, 0, cover.width, cover.height).data;
+              let clear = 0, total = 0;
+              for (let i = 3; i < data.length; i += 64) { total++; if (data[i] < 128) clear++; }
+              if (clear / total > .38 && !chosen) {
+                chosen = true;
+                const name = order[index];
+                state[day] = { order, index, name };
+                try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+                setChosen(index, name);
+                window.removeEventListener('resize', sizeAll);
+              }
+            };
+            cover.addEventListener('pointerdown', (event) => {
+              if (chosen) return;
+              drawing = true; cover.setPointerCapture(event.pointerId);
+              const p = point(event); ctx.beginPath(); ctx.moveTo(p.x, p.y); scratch(event);
+            });
+            cover.addEventListener('pointermove', scratch);
+            cover.addEventListener('pointerup', () => { if (!drawing) return; drawing = false; ctx.beginPath(); check(); });
+            cover.addEventListener('pointercancel', () => { drawing = false; ctx.beginPath(); });
+          });
+        }
+      }
+
+      // Small, slow snowfall for a calm winter backdrop.
+      const snow = $('snow'), snowCtx = snow.getContext('2d');
+      let flakes = [];
+      const resizeSnow = () => {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        snow.width = innerWidth * dpr; snow.height = innerHeight * dpr;
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        flakes = Array.from({ length: Math.min(95, Math.floor(innerWidth / 8)) }, () => ({
+          x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+          r: .7 + Math.random() * 2.4, speed: .35 + Math.random() * .9, drift: (Math.random() - .5) * .45,
+          alpha: .25 + Math.random() * .55
+        }));
+      };
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const drawSnow = () => {
+        snowCtx.clearRect(0, 0, innerWidth, innerHeight);
+        for (const f of flakes) {
+          snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(255,248,225,${f.alpha})`; snowCtx.fill();
+          f.y += f.speed; f.x += f.drift;
+          if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; }
+          if (f.x < -5) f.x = innerWidth + 5; else if (f.x > innerWidth + 5) f.x = -5;
+        }
+        if (!reduced) requestAnimationFrame(drawSnow);
+      };
+      resizeSnow(); drawSnow();
+      addEventListener('resize', resizeSnow);
+    })();
+  </script>
+</body>
+</html>
