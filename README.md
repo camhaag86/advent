@@ -1,11 +1,26 @@
 # Dennie's Xmas Calendar
 
-A static Christmas scratch-card calendar for December 5–24, 2026. It uses Copenhagen time and saves each day's revealed choice in the visitor's browser.
+This public repository contains the calendar template and its publishing workflow. **Do not add future prize details to files in this repository**; public files and commit history can be read by anyone.
 
-## Update the daily prizes
+## Keep the dated prize list private
 
-Open `index.html` and edit the `prizes` object near the start of the script. Add each day's title and description before its date. The December 5 prize is already filled in; dates 6–24 are blank.
+Store the dated prize list in the GitHub Actions repository secret named `PRIZES_JSON`:
 
-## Publish
+1. Open **Settings → Secrets and variables → Actions**.
+2. Select **New repository secret** (or edit `PRIZES_JSON`).
+3. Paste a JSON object keyed by day number. Include each prize as it is ready; the current day's title and description must both be filled in before publishing.
 
-This site has no build step. GitHub Pages can serve `index.html` directly from the repository's main branch.
+Example format (keep the real list in the secret, not in a public file):
+
+```json
+{
+  "5": { "title": "Example title", "description": "Example description" },
+  "6": { "title": "Next title", "description": "Next description" }
+}
+```
+
+The scheduled build reads that private list and puts **only the current day's prize** into the published page. It does not commit the generated page to the public repository.
+
+## Enable GitHub Pages
+
+In **Settings → Pages**, set the source to **GitHub Actions**. The workflow publishes nightly at midnight Copenhagen time from December 5 through December 24, 2026. To publish or retry today's card manually, use **Actions → Publish today's advent card → Run workflow**.
