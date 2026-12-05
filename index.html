@@ -124,24 +124,15 @@
       const FIRST_DAY = 5;
       const LAST_DAY = 24;
       const YEAR = 2026;
+      const PUBLISHED_DAY = '__PUBLISHED_DAY__';
+      const CURRENT_PRIZE_B64 = '__CURRENT_PRIZE_B64__';
+      const currentPrize = (() => {
+        try {
+          const bytes = Uint8Array.from(atob(CURRENT_PRIZE_B64), c => c.charCodeAt(0));
+          return JSON.parse(new TextDecoder().decode(bytes));
+        } catch { return { title: '', description: '' }; }
+      })();
       const KEY = 'dennies-xmas-calendar-v1';
-      const prizes = {
-        5: {
-          title: 'Get Out of Jail Free',
-          description: 'When the other person “plays a prize” against you, use this once to cancel it or turn it back on them. Can be used 1 time so use it wisely'
-        },
-        // Fill in each day's title and description before its date.
-        6: { title: '', description: '' }, 7: { title: '', description: '' },
-        8: { title: '', description: '' }, 9: { title: '', description: '' },
-        10: { title: '', description: '' }, 11: { title: '', description: '' },
-        12: { title: '', description: '' }, 13: { title: '', description: '' },
-        14: { title: '', description: '' }, 15: { title: '', description: '' },
-        16: { title: '', description: '' }, 17: { title: '', description: '' },
-        18: { title: '', description: '' }, 19: { title: '', description: '' },
-        20: { title: '', description: '' }, 21: { title: '', description: '' },
-        22: { title: '', description: '' }, 23: { title: '', description: '' },
-        24: { title: '', description: '' }
-      };
       const $ = (id) => document.getElementById(id);
       const localDate = () => {
         const parts = new Intl.DateTimeFormat('en-GB', {
@@ -152,7 +143,7 @@
       };
       const now = localDate();
       const state = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
-      const isCalendarDay = now.year === YEAR && now.month === 12 && now.day >= FIRST_DAY && now.day <= LAST_DAY;
+      const isCalendarDay = now.year === YEAR && now.month === 12 && now.day >= FIRST_DAY && now.day <= LAST_DAY && now.day === Number(PUBLISHED_DAY);
       const hasEnded = now.year > YEAR || (now.year === YEAR && now.month > 12) || (now.year === YEAR && now.month === 12 && now.day > LAST_DAY);
       const hasNotStarted = now.year < YEAR || (now.year === YEAR && now.month < 12) || (now.year === YEAR && now.month === 12 && now.day < FIRST_DAY);
 
@@ -161,10 +152,11 @@
         status.classList.remove('hidden');
         if (hasEnded) status.innerHTML = '<strong>The calendar has closed</strong>The Christmas calendar ran from 5 to 24 December 2026.';
         else if (hasNotStarted) status.innerHTML = '<strong>Coming 5 December</strong>Your Christmas calendar will open at midnight Copenhagen time.';
+        else if (now.year === YEAR && now.month === 12 && now.day >= FIRST_DAY && now.day <= LAST_DAY) status.innerHTML = '<strong>Today’s card is getting ready</strong>Please check back shortly.';
         else status.innerHTML = '<strong>See you next Christmas</strong>';
       } else {
         const day = now.day;
-        const prize = prizes[day] || { title: '', description: '' };
+        const prize = currentPrize;
         $('calendar').classList.remove('hidden');
         $('date').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(YEAR, 11, day, 12)));
         $('prizeTitle').textContent = prize.title;
