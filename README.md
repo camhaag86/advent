@@ -1,26 +1,22 @@
 # Dennie's Xmas Calendar
 
-This public repository contains the calendar template and its publishing workflow. **Do not add future prize details to files in this repository**; public files and commit history can be read by anyone.
+This is a static GitHub Pages site. `index.html` requests one prize file for the current date in Copenhagen time, such as `prizes/2026-12-05.json`.
 
-## Keep the dated prize list private
+## Add a prize
 
-Store the dated prize list in the GitHub Actions repository secret named `PRIZES_JSON`:
-
-1. Open **Settings → Secrets and variables → Actions**.
-2. Select **New repository secret** (or edit `PRIZES_JSON`).
-3. Paste a JSON object keyed by day number. Include each prize as it is ready; the current day's title and description must both be filled in before publishing.
-
-Example format (keep the real list in the secret, not in a public file):
+Create a JSON file in `prizes/` named with its date (`YYYY-MM-DD.json`) before that day. Each file contains that day's title and description:
 
 ```json
 {
-  "5": { "title": "Example title", "description": "Example description" },
-  "6": { "title": "Next title", "description": "Next description" }
+  "title": "Prize title",
+  "description": "Prize description"
 }
 ```
 
-The scheduled build reads that private list and puts **only the current day's prize** into the published page. It does not commit the generated page to the public repository.
+Keep prize files separate. The page requests only today's file and does not include future prize text in `index.html`.
 
 ## Enable GitHub Pages
 
-In **Settings → Pages**, set the source to **GitHub Actions**. The workflow publishes nightly at midnight Copenhagen time from December 5 through December 24, 2026. To publish or retry today's card manually, use **Actions → Publish today's advent card → Run workflow**.
+In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save. The site URL is `https://camhaag86.github.io/advent/`.
+
+Prize files are in this public repository, so anyone who browses the repository can read them. The separation keeps future prizes out of the page's source and its network request until their date.
