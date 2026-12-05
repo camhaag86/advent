@@ -1,0 +1,41 @@
+name: Publish today's advent card
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Copenhagen is UTC+1 throughout this December calendar.
+    - cron: '0 23 4-23 12 *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the public page template
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build only today's prize into the page
+        run: node scripts/build-calendar.mjs
+        env:
+          PRIZES_JSON: ${{ secrets.PRIZES_JSON }}
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
