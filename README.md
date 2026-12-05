@@ -4,12 +4,13 @@ This is a static GitHub Pages site. `index.html` requests one prize file for the
 
 ## Add a prize
 
-Create a JSON file in `prizes/` named with its date (`YYYY-MM-DD.json`) before that day. Each file contains that day's title and description:
+Create or edit a JSON file in `prizes/` named with its date (`YYYY-MM-DD.json`) before that day. Each file contains that day's title, description, and unique line above the scratch cards:
 
 ```json
 {
   "title": "Prize title",
-  "description": "Prize description"
+  "description": "Prize description",
+  "prompt": "Daily line above the scratch cards"
 }
 ```
 

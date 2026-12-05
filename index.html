@@ -102,7 +102,7 @@
           <p id="date" class="date"></p>
           <h2 id="prizeTitle" class="prize-title"></h2>
           <p id="description" class="description"></p>
-          <p class="prompt">Who’s the lucky one, then?</p>
+          <p id="dayPrompt" class="prompt"></p>
           <div id="choices" class="scratch-choices" aria-label="Choose one scratch card">
             <div class="scratch-wrap" data-index="0">
               <div class="answer" aria-live="polite"></div>
@@ -154,11 +154,13 @@
           .then(response => { if (!response.ok) throw new Error('Prize not found'); return response.json(); })
           .then(prize => {
             if (!prize || typeof prize.title !== 'string' || !prize.title.trim() ||
-                typeof prize.description !== 'string' || !prize.description.trim()) throw new Error('Prize is not ready');
+                typeof prize.description !== 'string' || !prize.description.trim() ||
+                typeof prize.prompt !== 'string' || !prize.prompt.trim()) throw new Error('Prize is not ready');
             $('calendar').classList.remove('hidden');
             $('date').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(YEAR, 11, day, 12)));
             $('prizeTitle').textContent = prize.title;
             $('description').textContent = prize.description;
+            $('dayPrompt').textContent = prize.prompt;
 
         const cards = [...document.querySelectorAll('.scratch-wrap')];
         const saved = state[day];
