@@ -124,14 +124,6 @@
       const FIRST_DAY = 5;
       const LAST_DAY = 24;
       const YEAR = 2026;
-      const PUBLISHED_DAY = '__PUBLISHED_DAY__';
-      const CURRENT_PRIZE_B64 = '__CURRENT_PRIZE_B64__';
-      const currentPrize = (() => {
-        try {
-          const bytes = Uint8Array.from(atob(CURRENT_PRIZE_B64), c => c.charCodeAt(0));
-          return JSON.parse(new TextDecoder().decode(bytes));
-        } catch { return { title: '', description: '' }; }
-      })();
       const KEY = 'dennies-xmas-calendar-v1';
       const $ = (id) => document.getElementById(id);
       const localDate = () => {
@@ -143,7 +135,7 @@
       };
       const now = localDate();
       const state = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
-      const isCalendarDay = now.year === YEAR && now.month === 12 && now.day >= FIRST_DAY && now.day <= LAST_DAY && now.day === Number(PUBLISHED_DAY);
+      const isCalendarDay = now.year === YEAR && now.month === 12 && now.day >= FIRST_DAY && now.day <= LAST_DAY;
       const hasEnded = now.year > YEAR || (now.year === YEAR && now.month > 12) || (now.year === YEAR && now.month === 12 && now.day > LAST_DAY);
       const hasNotStarted = now.year < YEAR || (now.year === YEAR && now.month < 12) || (now.year === YEAR && now.month === 12 && now.day < FIRST_DAY);
 
@@ -156,7 +148,11 @@
         else status.innerHTML = '<strong>See you next Christmas</strong>';
       } else {
         const day = now.day;
-        const prize = currentPrize;
+        const dayKey = `${now.year}-${String(now.month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        fetch(`prizes/${dayKey}.json`, { cache: 'no-store' })
+          .then(response => { if (!response.ok) throw new Error('Prize not found'); return response.json(); })
+          .then(prize => {
+            if (!prize || typeof prize.title !== 'string' || typeof prize.description !== 'string') throw new Error('Invalid prize');
         $('calendar').classList.remove('hidden');
         $('date').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(YEAR, 11, day, 12)));
         $('prizeTitle').textContent = prize.title;
@@ -246,6 +242,12 @@
             cover.addEventListener('pointercancel', () => { drawing = false; ctx.beginPath(); });
           });
         }
+          })
+          .catch(() => {
+            const status = $('status');
+            status.classList.remove('hidden');
+            status.innerHTML = '<strong>Today’s card is getting ready</strong>Please check back shortly.';
+          });
       }
 
       // Small, slow snowfall for a calm winter backdrop.
