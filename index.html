@@ -152,11 +152,12 @@
         fetch(`prizes/${dayKey}.json`, { cache: 'no-store' })
           .then(response => { if (!response.ok) throw new Error('Prize not found'); return response.json(); })
           .then(prize => {
-            if (!prize || typeof prize.title !== 'string' || typeof prize.description !== 'string') throw new Error('Invalid prize');
-        $('calendar').classList.remove('hidden');
-        $('date').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(YEAR, 11, day, 12)));
-        $('prizeTitle').textContent = prize.title;
-        $('description').textContent = prize.description;
+            if (!prize || typeof prize.title !== 'string' || !prize.title.trim() ||
+                typeof prize.description !== 'string' || !prize.description.trim()) throw new Error('Prize is not ready');
+            $('calendar').classList.remove('hidden');
+            $('date').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(YEAR, 11, day, 12)));
+            $('prizeTitle').textContent = prize.title;
+            $('description').textContent = prize.description;
 
         const cards = [...document.querySelectorAll('.scratch-wrap')];
         const saved = state[day];
