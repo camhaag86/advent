@@ -43,8 +43,8 @@
     .description { max-width: 660px; min-height: 4.8em; margin: 0 auto 40px; font: 400 clamp(1.25rem, 4vw, 1.78rem)/1.55 system-ui, sans-serif; }
     .prompt { margin: 0 auto 23px; max-width: 530px; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.08; }
     .scratch-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: min(100%, 590px); margin: 0 auto 27px; }
-    .scratch-wrap { position: relative; height: 126px; border: 1px solid #bca87c; border-radius: 23px; overflow: hidden; background: #f8dfaa; box-shadow: 0 2px 3px #6c473122, inset 0 0 0 5px #fff3d8; }
-    .answer { position: absolute; inset: 0; display: grid; place-items: center; color: var(--wine); font-size: clamp(2.3rem, 8vw, 3rem); font-weight: 700; }
+    .scratch-wrap { position: relative; container-type: inline-size; height: 126px; border: 1px solid #bca87c; border-radius: 23px; overflow: hidden; background: #f8dfaa; box-shadow: 0 2px 3px #6c473122, inset 0 0 0 5px #fff3d8; }
+    .answer { position: absolute; inset: 0; display: grid; place-items: center; min-width: 0; padding: 8px 10px; color: var(--wine); font-size: clamp(1.15rem, 14cqi, 2.8rem); line-height: 1.05; font-weight: 700; white-space: nowrap; letter-spacing: -.025em; }
     .answer.not-chosen { color: #947d72; font: italic 500 clamp(1rem, 2.5vw, 1.2rem)/1.2 system-ui, sans-serif; letter-spacing: .02em; }
     .scratch-cover { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
     .scratch-cover:active { cursor: grabbing; }
