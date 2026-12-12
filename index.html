@@ -165,6 +165,22 @@
         // Nothing about the names or the scratch result is written to browser storage.
         const randomBit = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
         const order = randomBit === 0 ? ['Dennie', 'Camilla'] : ['Camilla', 'Dennie'];
+        const setChosen = (index, name) => {
+          document.querySelector('.screenshot').classList.remove('hidden');
+          cards.forEach((card, i) => {
+            const cover = card.querySelector('.scratch-cover');
+            cover.classList.add('hidden');
+            if (i === index) {
+              card.querySelector('.answer').textContent = name;
+              card.classList.add('done');
+            } else {
+              const label = card.querySelector('.answer');
+              label.textContent = 'Not chosen';
+              label.classList.add('not-chosen');
+              card.style.opacity = '.62';
+            }
+          });
+        };
         {
           let chosen = false;
           const sizeAll = () => cards.forEach((card) => {
