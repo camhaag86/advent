@@ -125,7 +125,6 @@
       const FIRST_DAY = 5;
       const LAST_DAY = 24;
       const YEAR = 2026;
-      const KEY = 'dennies-xmas-calendar-v2';
       const $ = (id) => document.getElementById(id);
       const localDate = () => {
         const parts = new Intl.DateTimeFormat('en-GB', {
@@ -135,7 +134,6 @@
         return { year: Number(value.year), month: Number(value.month), day: Number(value.day) };
       };
       const now = localDate();
-      const state = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
       const isCalendarDay = now.year === YEAR && now.month === 12 && now.day >= FIRST_DAY && now.day <= LAST_DAY;
       const hasEnded = now.year > YEAR || (now.year === YEAR && now.month > 12) || (now.year === YEAR && now.month === 12 && now.day > LAST_DAY);
       const hasNotStarted = now.year < YEAR || (now.year === YEAR && now.month < 12) || (now.year === YEAR && now.month === 12 && now.day < FIRST_DAY);
@@ -163,39 +161,11 @@
             $('dayPrompt').textContent = prize.prompt;
 
         const cards = [...document.querySelectorAll('.scratch-wrap')];
-        const saved = state[day];
-        const validOrder = saved && Array.isArray(saved.order) && saved.order.length === 2 &&
-          saved.order.includes('Camilla') && saved.order.includes('Dennie') &&
-          saved.order[0] !== saved.order[1];
-        const setChosen = (index, name) => {
-          document.querySelector('.screenshot').classList.remove('hidden');
-          cards.forEach((card, i) => {
-            const cover = card.querySelector('.scratch-cover');
-            if (i === index) {
-              card.querySelector('.answer').textContent = name;
-              cover.classList.add('hidden');
-              card.classList.add('done');
-            } else {
-              cover.classList.add('hidden');
-              const label = card.querySelector('.answer');
-              label.textContent = 'Not chosen';
-              label.classList.add('not-chosen');
-              card.style.opacity = '.62';
-            }
-          });
-        };
-        if (validOrder && (saved.name === 'Dennie' || saved.name === 'Camilla') &&
-            (saved.index === 0 || saved.index === 1) && saved.name === saved.order[saved.index]) {
-          setChosen(saved.index, saved.name);
-        } else {
-          // Keep only a valid one-of-each assignment; repair stale or malformed saved data.
-          if (!validOrder) {
-            const randomBit = crypto.getRandomValues(new Uint8Array(1))[0] % 2;
-            const order = randomBit === 0 ? ['Dennie', 'Camilla'] : ['Camilla', 'Dennie'];
-            state[day] = { order };
-            try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-          }
-          const order = state[day].order;
+        // Generate a fresh, unbiased daily assignment in memory only.
+        // Nothing about the names or the scratch result is written to browser storage.
+        const randomBit = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
+        const order = randomBit === 0 ? ['Dennie', 'Camilla'] : ['Camilla', 'Dennie'];
+        {
           let chosen = false;
           const sizeAll = () => cards.forEach((card) => {
             const cover = card.querySelector('.scratch-cover');
@@ -237,8 +207,6 @@
               if (clear / total > .38 && !chosen) {
                 chosen = true;
                 const name = order[index];
-                state[day] = { order, index, name };
-                try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
                 setChosen(index, name);
                 window.removeEventListener('resize', sizeAll);
               }
