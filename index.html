@@ -164,6 +164,9 @@
 
         const cards = [...document.querySelectorAll('.scratch-wrap')];
         const saved = state[day];
+        const validOrder = saved && Array.isArray(saved.order) && saved.order.length === 2 &&
+          saved.order.includes('Camilla') && saved.order.includes('Dennie') &&
+          saved.order[0] !== saved.order[1];
         const setChosen = (index, name) => {
           document.querySelector('.screenshot').classList.remove('hidden');
           cards.forEach((card, i) => {
@@ -181,12 +184,14 @@
             }
           });
         };
-        if (saved && (saved.name === 'Dennie' || saved.name === 'Camilla') && (saved.index === 0 || saved.index === 1)) setChosen(saved.index, saved.name);
-        else {
-          // Randomize which person is under each card once per day; persist the order
-          // before scratching, then persist the chosen card and revealed name.
-          if (!saved || !Array.isArray(saved.order) || saved.order.length !== 2) {
-            const order = crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? ['Camilla', 'Dennie'] : ['Dennie', 'Camilla'];
+        if (validOrder && (saved.name === 'Dennie' || saved.name === 'Camilla') &&
+            (saved.index === 0 || saved.index === 1) && saved.name === saved.order[saved.index]) {
+          setChosen(saved.index, saved.name);
+        } else {
+          // Keep only a valid one-of-each assignment; repair stale or malformed saved data.
+          if (!validOrder) {
+            const first = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
+            const order = first ? ['Camilla', 'Dennie'] : ['Dennie', 'Camilla'];
             state[day] = { order };
             try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
           }
