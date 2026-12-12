@@ -125,7 +125,7 @@
       const FIRST_DAY = 5;
       const LAST_DAY = 24;
       const YEAR = 2026;
-      const KEY = 'dennies-xmas-calendar-v1';
+      const KEY = 'dennies-xmas-calendar-v2';
       const $ = (id) => document.getElementById(id);
       const localDate = () => {
         const parts = new Intl.DateTimeFormat('en-GB', {
@@ -190,8 +190,8 @@
         } else {
           // Keep only a valid one-of-each assignment; repair stale or malformed saved data.
           if (!validOrder) {
-            const first = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
-            const order = first ? ['Camilla', 'Dennie'] : ['Dennie', 'Camilla'];
+            const randomBit = crypto.getRandomValues(new Uint8Array(1))[0] % 2;
+            const order = randomBit === 0 ? ['Dennie', 'Camilla'] : ['Camilla', 'Dennie'];
             state[day] = { order };
             try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
           }
